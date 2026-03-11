@@ -2,6 +2,8 @@
 
 A Nonogram / picross puzzle game that runs in the browser and is installable as a PWA.
 
+**Live app:** [https://rachid-o.github.io/vibegrid/](https://rachid-o.github.io/vibegrid/)
+
 ## Run locally
 
 ```bash
