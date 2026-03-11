@@ -1,33 +1,103 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { BUILT_IN_PUZZLES } from './data/puzzles'
 import type { Puzzle } from './types/puzzle'
+import { decodePuzzleFromUrl, encodePuzzleForUrl } from './lib/urlPuzzle'
 import Game from './components/Game'
+import CreateView from './components/CreateView'
+
+function getInitialPuzzle(): Puzzle {
+  const decoded = decodePuzzleFromUrl(window.location.hash)
+  return decoded ?? BUILT_IN_PUZZLES[0]!
+}
+
+type AppMode = 'play' | 'create'
 
 function App() {
-  const [puzzle, setPuzzle] = useState<Puzzle>(BUILT_IN_PUZZLES[0]!)
+  const [mode, setMode] = useState<AppMode>('play')
+  const [puzzle, setPuzzle] = useState<Puzzle>(getInitialPuzzle)
+  const [copyFeedback, setCopyFeedback] = useState(false)
+
+  const handleCopyLink = useCallback(() => {
+    copyPuzzleToClipboard(puzzle)
+    setCopyFeedback(true)
+    setTimeout(() => setCopyFeedback(false), 2000)
+  }, [puzzle])
+
+  const copyPuzzleToClipboard = useCallback((p: Puzzle) => {
+    const encoded = encodePuzzleForUrl(p)
+    const url = `${window.location.origin}${window.location.pathname}#puzzle=${encoded}`
+    window.location.hash = `puzzle=${encoded}`
+    navigator.clipboard.writeText(url).catch(() => {})
+  }, [])
+
+  const puzzleOptions =
+    BUILT_IN_PUZZLES.some((p) => p.id === puzzle.id)
+      ? BUILT_IN_PUZZLES
+      : [puzzle, ...BUILT_IN_PUZZLES]
 
   return (
     <main style={{ padding: '1rem', maxWidth: '100%' }}>
       <h1>Vibegrid</h1>
-      <div className="puzzle-select">
-        <label htmlFor="puzzle-select">Puzzle:</label>
-        <select
-          id="puzzle-select"
-          value={puzzle.id}
-          onChange={(e) => {
-            const p = BUILT_IN_PUZZLES.find((x) => x.id === e.target.value)
-            if (p) setPuzzle(p)
-          }}
-          aria-label="Select puzzle"
+      <nav className="app-nav" aria-label="Main">
+        <button
+          type="button"
+          className={mode === 'play' ? 'app-nav-btn active' : 'app-nav-btn'}
+          onClick={() => setMode('play')}
+          aria-current={mode === 'play' ? 'page' : undefined}
         >
-          {BUILT_IN_PUZZLES.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <Game key={puzzle.id} puzzle={puzzle} />
+          Play
+        </button>
+        <button
+          type="button"
+          className={mode === 'create' ? 'app-nav-btn active' : 'app-nav-btn'}
+          onClick={() => setMode('create')}
+          aria-current={mode === 'create' ? 'page' : undefined}
+        >
+          Create
+        </button>
+      </nav>
+
+      {mode === 'play' && (
+        <>
+          <div className="puzzle-select">
+            <label htmlFor="puzzle-select">Puzzle:</label>
+            <select
+              id="puzzle-select"
+              value={puzzle.id}
+              onChange={(e) => {
+                const p = puzzleOptions.find((x) => x.id === e.target.value)
+                if (p) setPuzzle(p)
+              }}
+              aria-label="Select puzzle"
+            >
+              {puzzleOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              aria-label="Copy share link"
+              className="copy-link-btn"
+            >
+              {copyFeedback ? 'Link copied!' : 'Copy link'}
+            </button>
+          </div>
+          <Game key={puzzle.id} puzzle={puzzle} />
+        </>
+      )}
+
+      {mode === 'create' && (
+        <CreateView
+          onPlayPuzzle={(p) => {
+            setPuzzle(p)
+            setMode('play')
+          }}
+          onCopyLink={copyPuzzleToClipboard}
+        />
+      )}
     </main>
   )
 }

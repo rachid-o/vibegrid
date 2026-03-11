@@ -135,3 +135,73 @@ body {
   border-radius: 4px;
   background: var(--color-bg, #fff);
 }
+
+.copy-link-btn {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--color-border, #333);
+  border-radius: 4px;
+  background: var(--color-bg, #fff);
+  cursor: pointer;
+}
+
+.app-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.app-nav-btn {
+  padding: 0.4rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid var(--color-border, #333);
+  border-radius: 4px;
+  background: var(--color-bg, #fff);
+  cursor: pointer;
+}
+
+.app-nav-btn.active {
+  font-weight: 600;
+}
+
+.create-view {
+  margin-top: 0.5rem;
+}
+
+.create-dimensions,
+.create-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.create-dimensions label,
+.create-name label {
+  font-weight: 500;
+}
+
+.create-name {
+  margin-bottom: 0.75rem;
+}
+
+.create-name input {
+  margin-left: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 1rem;
+  border: 1px solid var(--color-border, #333);
+  border-radius: 4px;
+  min-width: 12rem;
+}
+
+.create-draw {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.create-grid-cell {
+  min-width: var(--cell-size);
+  min-height: var(--cell-size);
+}

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import type { CellState } from '../types/puzzle'
 import { isSolved } from './solveCheck'
 
 describe('isSolved', () => {
@@ -7,7 +8,7 @@ describe('isSolved', () => {
       [true, false],
       [false, true],
     ]
-    const gridState = [
+    const gridState: CellState[][] = [
       ['filled', 'empty'],
       ['empty', 'filled'],
     ]
@@ -16,24 +17,26 @@ describe('isSolved', () => {
 
   it('returns false when a cell that should be filled is empty', () => {
     const solution = [[true]]
-    const gridState = [['empty']]
+    const gridState: CellState[][] = [['empty']]
     expect(isSolved(gridState, solution)).toBe(false)
   })
 
   it('returns false when a cell that should be empty is filled', () => {
     const solution = [[false]]
-    const gridState = [['filled']]
+    const gridState: CellState[][] = [['filled']]
     expect(isSolved(gridState, solution)).toBe(false)
   })
 
   it('treats marked as not filled', () => {
     const solution = [[true]]
-    const gridState = [['marked']]
+    const gridState: CellState[][] = [['marked']]
     expect(isSolved(gridState, solution)).toBe(false)
   })
 
   it('returns false when dimensions differ', () => {
-    expect(isSolved([['filled']], [[true, false]])).toBe(false)
-    expect(isSolved([['filled'], ['empty']], [[true]])).toBe(false)
+    const a: CellState[][] = [['filled']]
+    const b: CellState[][] = [['filled'], ['empty']]
+    expect(isSolved(a, [[true, false]])).toBe(false)
+    expect(isSolved(b, [[true]])).toBe(false)
   })
 })

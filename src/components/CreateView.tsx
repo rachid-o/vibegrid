@@ -1,0 +1,140 @@
+import { useState, useCallback } from 'react'
+import type { Puzzle } from '../types/puzzle'
+import { puzzleFromSolution } from '../lib/puzzleFromSolution'
+import CreateGrid from './CreateGrid'
+
+const MIN_DIM = 5
+const MAX_DIM = 25
+
+export interface CreateViewProps {
+  onPlayPuzzle: (puzzle: Puzzle) => void
+  onCopyLink: (puzzle: Puzzle) => void
+}
+
+/**
+ * Create view: set dimensions, draw solution grid, then play or copy share link.
+ */
+export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps) {
+  const [step, setStep] = useState<'dimensions' | 'drawing'>('dimensions')
+  const [rows, setRows] = useState(10)
+  const [cols, setCols] = useState(10)
+  const [solution, setSolution] = useState<boolean[][]>([])
+  const [name, setName] = useState('My puzzle')
+  const [copyFeedback, setCopyFeedback] = useState(false)
+
+  const handleStart = useCallback(() => {
+    const r = Math.max(MIN_DIM, Math.min(MAX_DIM, rows))
+    const c = Math.max(MIN_DIM, Math.min(MAX_DIM, cols))
+    setRows(r)
+    setCols(c)
+    setSolution(
+      Array.from({ length: r }, () => Array.from({ length: c }, () => false)),
+    )
+    setStep('drawing')
+  }, [rows, cols])
+
+  const handleToggle = useCallback((row: number, col: number) => {
+    setSolution((prev) => {
+      const next = prev.map((r) => [...r])
+      const current = next[row]?.[col] ?? false
+      next[row]![col] = !current
+      return next
+    })
+  }, [])
+
+  const buildPuzzle = useCallback((): Puzzle | null => {
+    if (solution.length === 0 || solution[0]?.length === 0) return null
+    return puzzleFromSolution(solution, name.trim() || 'My puzzle')
+  }, [solution, name])
+
+  const handlePlay = useCallback(() => {
+    const p = buildPuzzle()
+    if (p) onPlayPuzzle(p)
+  }, [buildPuzzle, onPlayPuzzle])
+
+  const handleCopy = useCallback(() => {
+    const p = buildPuzzle()
+    if (p) {
+      onCopyLink(p)
+      setCopyFeedback(true)
+      setTimeout(() => setCopyFeedback(false), 2000)
+    }
+  }, [buildPuzzle, onCopyLink])
+
+  if (step === 'dimensions') {
+    return (
+      <div className="create-view">
+        <p>Choose grid size (between {MIN_DIM} and {MAX_DIM}):</p>
+        <div className="create-dimensions">
+          <label>
+            Rows:{' '}
+            <input
+              type="number"
+              min={MIN_DIM}
+              max={MAX_DIM}
+              value={rows}
+              onChange={(e) => setRows(Number(e.target.value) || MIN_DIM)}
+              aria-label="Number of rows"
+            />
+          </label>
+          <label>
+            Cols:{' '}
+            <input
+              type="number"
+              min={MIN_DIM}
+              max={MAX_DIM}
+              value={cols}
+              onChange={(e) => setCols(Number(e.target.value) || MIN_DIM)}
+              aria-label="Number of columns"
+            />
+          </label>
+          <button type="button" onClick={handleStart} className="copy-link-btn">
+            Start drawing
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="create-view">
+      <div className="create-draw">
+        <div className="create-name">
+          <label htmlFor="create-puzzle-name">Puzzle name:</label>
+          <input
+            id="create-puzzle-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="My puzzle"
+            aria-label="Puzzle name"
+          />
+        </div>
+        <CreateGrid
+          rows={rows}
+          cols={cols}
+          solution={solution}
+          onToggle={handleToggle}
+        />
+        <div className="create-actions">
+          <button
+            type="button"
+            onClick={handlePlay}
+            className="copy-link-btn"
+            aria-label="Play this puzzle"
+          >
+            Play this puzzle
+          </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="copy-link-btn"
+            aria-label="Copy share link"
+          >
+            {copyFeedback ? 'Link copied!' : 'Copy share link'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
