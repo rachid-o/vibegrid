@@ -1,0 +1,137 @@
+:root {
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: light dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --cell-size: 28px;
+  --clue-size: 48px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Nonogram grid */
+.grid-wrapper {
+  border: 1px solid var(--color-border, #333);
+  background: var(--color-bg, #fff);
+}
+
+.grid-corner {
+  background: var(--color-clue-bg, #eee);
+  border-right: 1px solid var(--color-border, #333);
+  border-bottom: 1px solid var(--color-border, #333);
+}
+
+.clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  font-size: 0.75rem;
+  color: var(--color-text, #111);
+  background: var(--color-clue-bg, #eee);
+  border-right: 1px solid var(--color-border, #333);
+  border-bottom: 1px solid var(--color-border, #333);
+  min-width: var(--cell-size);
+  min-height: var(--cell-size);
+}
+
+.clue--col {
+  min-height: var(--clue-size);
+}
+
+.clue--row {
+  min-width: var(--clue-size);
+  justify-content: flex-end;
+  padding-right: 4px;
+}
+
+/* Cells */
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border, #333);
+  background: var(--color-cell-bg, #fff);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:hover {
+  background: var(--color-cell-hover, #f0f0f0);
+}
+
+.cell--filled {
+  background: var(--color-filled, #111);
+}
+
+.cell--filled:hover {
+  background: var(--color-filled-hover, #333);
+}
+
+.cell--marked {
+  background: var(--color-marked-bg, #f8f8f8);
+  color: var(--color-marked, #999);
+}
+
+.cell-mark {
+  font-weight: bold;
+}
+
+.cell-fill {
+  width: 60%;
+  height: 60%;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+/* Game */
+.game {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.game-complete {
+  font-weight: 600;
+  color: var(--color-success, #0a0);
+}
+
+/* Puzzle selector */
+.puzzle-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.puzzle-select label {
+  font-weight: 500;
+}
+
+.puzzle-select select {
+  padding: 0.35rem 0.5rem;
+  font-size: 1rem;
+  border: 1px solid var(--color-border, #333);
+  border-radius: 4px;
+  background: var(--color-bg, #fff);
+}

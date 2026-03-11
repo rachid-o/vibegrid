@@ -3,6 +3,7 @@
 /.gradle
 /bin/
 node_modules
+/dist
 /target
 /out
 /*.iml
