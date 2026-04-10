@@ -6,7 +6,8 @@ import Cell from './Cell'
 export interface GridProps {
   puzzle: Puzzle
   gridState: CellState[][]
-  onCellChange: (row: number, col: number, left: boolean) => void
+  onCellMouseDown: (row: number, col: number, left: boolean) => void
+  onCellMouseEnter: (row: number, col: number) => void
   disabled?: boolean
 }
 
@@ -17,7 +18,8 @@ export interface GridProps {
 function Grid({
   puzzle,
   gridState,
-  onCellChange,
+  onCellMouseDown,
+  onCellMouseEnter,
   disabled = false,
 }: GridProps) {
   const { rows, cols, rowClues, colClues } = puzzle
@@ -33,6 +35,7 @@ function Grid({
         gridTemplateRows: `var(--clue-size) repeat(${rows}, var(--cell-size))`,
         gap: 0,
         width: 'fit-content',
+        userSelect: 'none',
       }}
     >
       {/* Corner */}
@@ -62,8 +65,8 @@ function Grid({
               <Cell
                 key={`${r}-${c}`}
                 state={state}
-                onLeft={() => !disabled && onCellChange(r, c, true)}
-                onRight={() => !disabled && onCellChange(r, c, false)}
+                onMouseDown={(left) => !disabled && onCellMouseDown(r, c, left)}
+                onMouseEnter={() => !disabled && onCellMouseEnter(r, c)}
                 aria-label={`Cell row ${r + 1} column ${c + 1}, ${state}`}
               />
             )

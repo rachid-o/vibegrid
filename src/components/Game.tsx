@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Puzzle } from '../types/puzzle'
 import type { CellState } from '../types/puzzle'
 import { isSolved } from '../lib/solveCheck'
@@ -6,6 +6,17 @@ import Grid from './Grid'
 
 export interface GameProps {
   puzzle: Puzzle
+}
+
+type DragAction = 'fill' | 'empty' | 'mark' | 'unmark'
+
+function applyDragAction(action: DragAction): CellState {
+  switch (action) {
+    case 'fill': return 'filled'
+    case 'empty': return 'empty'
+    case 'mark': return 'marked'
+    case 'unmark': return 'empty'
+  }
 }
 
 /**
@@ -18,7 +29,7 @@ function emptyGrid(rows: number, cols: number): CellState[][] {
 }
 
 /**
- * Game container: holds cell state, handles fill/mark, checks win.
+ * Game container: holds cell state, handles fill/mark via click and drag, checks win.
  */
 function Game({ puzzle }: GameProps) {
   const [gridState, setGridState] = useState<CellState[][]>(() =>
@@ -30,31 +41,58 @@ function Game({ puzzle }: GameProps) {
     [gridState, puzzle.solution],
   )
 
-  const handleCellChange = useCallback(
-    (row: number, col: number, left: boolean) => {
+  const dragRef = useRef<{ action: DragAction; painted: Set<string> } | null>(null)
+
+  const applyCell = useCallback(
+    (row: number, col: number, action: DragAction) => {
       if (solved) return
       setGridState((prev) => {
         const next = prev.map((r) => [...r])
-        const current = next[row]?.[col] ?? 'empty'
-        if (left) {
-          next[row]![col] =
-            current === 'filled' ? 'empty' : 'filled'
-        } else {
-          next[row]![col] =
-            current === 'marked' ? 'empty' : 'marked'
-        }
+        next[row]![col] = applyDragAction(action)
         return next
       })
     },
     [solved],
   )
 
+  const handleCellMouseDown = useCallback(
+    (row: number, col: number, left: boolean) => {
+      if (solved) return
+      const current = gridState[row]?.[col] ?? 'empty'
+      const action: DragAction = left
+        ? current === 'filled' ? 'empty' : 'fill'
+        : current === 'marked' ? 'unmark' : 'mark'
+      dragRef.current = { action, painted: new Set([`${row},${col}`]) }
+      applyCell(row, col, action)
+    },
+    [solved, gridState, applyCell],
+  )
+
+  const handleCellMouseEnter = useCallback(
+    (row: number, col: number) => {
+      const drag = dragRef.current
+      if (!drag) return
+      const key = `${row},${col}`
+      if (drag.painted.has(key)) return
+      drag.painted.add(key)
+      applyCell(row, col, drag.action)
+    },
+    [applyCell],
+  )
+
+  useEffect(() => {
+    const stop = () => { dragRef.current = null }
+    window.addEventListener('mouseup', stop)
+    return () => window.removeEventListener('mouseup', stop)
+  }, [])
+
   return (
     <div className="game">
       <Grid
         puzzle={puzzle}
         gridState={gridState}
-        onCellChange={handleCellChange}
+        onCellMouseDown={handleCellMouseDown}
+        onCellMouseEnter={handleCellMouseEnter}
         disabled={solved}
       />
       {solved && (

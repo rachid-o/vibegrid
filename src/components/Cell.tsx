@@ -3,46 +3,46 @@ import type { CellState } from '../types/puzzle'
 
 export interface CellProps {
   state: CellState
-  onLeft: () => void
-  onRight: () => void
+  onMouseDown: (left: boolean) => void
+  onMouseEnter: () => void
   'aria-label': string
 }
 
 /**
- * Single nonogram cell. Left-click toggles fill, right-click toggles mark (X).
- * Keyboard: focusable; Enter/Space fill, context menu or modifier for mark.
+ * Single nonogram cell. Left-click/drag toggles fill, right-click/drag toggles mark (X).
+ * Keyboard: focusable; Enter/Space fill, 'x' for mark.
  */
-function Cell({ state, onLeft, onRight, 'aria-label': ariaLabel }: CellProps) {
-  const handleClick = (e: React.MouseEvent) => {
+function Cell({ state, onMouseDown, onMouseEnter, 'aria-label': ariaLabel }: CellProps) {
+  const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault()
-    if (e.button === 0) onLeft()
-    else if (e.button === 2) onRight()
+    if (e.button === 0) onMouseDown(true)
+    else if (e.button === 2) onMouseDown(false)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
-      onLeft()
+      onMouseDown(true)
     }
-    // Optional: allow a second key for mark (e.g. 'x' or Shift+Space)
     if (e.key === 'x' && !e.ctrlKey && !e.metaKey) {
       e.preventDefault()
-      onRight()
+      onMouseDown(false)
     }
   }
 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault()
-    onRight()
   }
 
   return (
     <button
       type="button"
       className={`cell cell--${state}`}
-      onClick={handleClick}
+      onMouseDown={handleMouseDown}
+      onMouseEnter={onMouseEnter}
       onContextMenu={handleContextMenu}
       onKeyDown={handleKeyDown}
+      draggable={false}
       aria-label={ariaLabel}
     >
       {state === 'marked' && <span className="cell-mark" aria-hidden>✕</span>}
