@@ -1,6 +1,7 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import type { Puzzle } from '../types/puzzle'
 import { puzzleFromSolution } from '../lib/puzzleFromSolution'
+import { rowCluesFromSolution, colCluesFromSolution } from '../lib/clues'
 import CreateGrid from './CreateGrid'
 
 const MIN_DIM = 5
@@ -13,6 +14,7 @@ export interface CreateViewProps {
 
 /**
  * Create view: set dimensions, draw solution grid, then play or copy share link.
+ * Shows live row/column clue preview as you draw.
  */
 export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps) {
   const [step, setStep] = useState<'dimensions' | 'drawing'>('dimensions')
@@ -60,6 +62,10 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
       setTimeout(() => setCopyFeedback(false), 2000)
     }
   }, [buildPuzzle, onCopyLink])
+
+  // Live clue preview derived from current solution drawing
+  const rowClues = useMemo(() => rowCluesFromSolution(solution), [solution])
+  const colClues = useMemo(() => colCluesFromSolution(solution), [solution])
 
   if (step === 'dimensions') {
     return (
@@ -110,12 +116,36 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
             aria-label="Puzzle name"
           />
         </div>
-        <CreateGrid
-          rows={rows}
-          cols={cols}
-          solution={solution}
-          onToggle={handleToggle}
-        />
+
+        {/* Grid with live clue preview */}
+        <div className="create-preview-wrapper">
+          {/* Column clues above the grid */}
+          <div className="create-preview-colclues">
+            <div className="create-preview-corner" />
+            {colClues.map((clue, c) => (
+              <div key={c} className="clue clue--col create-clue-cell">
+                {clue.length ? clue.join(' ') : '0'}
+              </div>
+            ))}
+          </div>
+          {/* Row clues left of grid + the grid itself */}
+          <div className="create-preview-body">
+            <div className="create-preview-rowclues">
+              {rowClues.map((clue, r) => (
+                <div key={r} className="clue clue--row create-clue-cell">
+                  {clue.length ? clue.join(' ') : '0'}
+                </div>
+              ))}
+            </div>
+            <CreateGrid
+              rows={rows}
+              cols={cols}
+              solution={solution}
+              onToggle={handleToggle}
+            />
+          </div>
+        </div>
+
         <div className="create-actions">
           <button
             type="button"

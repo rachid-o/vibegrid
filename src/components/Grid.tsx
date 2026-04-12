@@ -1,7 +1,8 @@
-import { memo, Fragment, useCallback, useRef } from 'react'
+import { memo, Fragment, useCallback, useMemo, useRef } from 'react'
 import type { Puzzle } from '../types/puzzle'
 import type { CellState } from '../types/puzzle'
 import Cell from './Cell'
+import { completedRows, completedCols } from '../lib/clueProgress'
 
 export interface GridProps {
   puzzle: Puzzle
@@ -10,6 +11,7 @@ export interface GridProps {
   onCellMouseEnter: (row: number, col: number) => void
   markMode: boolean
   disabled?: boolean
+  errorCells?: Set<string>
 }
 
 function getCellAtPoint(x: number, y: number): { row: number; col: number } | null {
@@ -26,6 +28,7 @@ function getCellAtPoint(x: number, y: number): { row: number; col: number } | nu
  * Renders the nonogram grid with row/column clues and interactive cells.
  * Layout: corner (top-left), column clues on top, row clues on left, grid in the rest.
  * Touch events on the wrapper translate to the same onCellMouseDown/onCellMouseEnter calls.
+ * Arrow keys move focus between cells.
  */
 function Grid({
   puzzle,
@@ -34,8 +37,12 @@ function Grid({
   onCellMouseEnter,
   markMode,
   disabled = false,
+  errorCells = new Set(),
 }: GridProps) {
   const { rows, cols, rowClues, colClues } = puzzle
+
+  const doneRows = useMemo(() => completedRows(gridState, rowClues), [gridState, rowClues])
+  const doneCols = useMemo(() => completedCols(gridState, colClues), [gridState, colClues])
 
   // Tracks whether the last interaction was touch, so we can skip the synthetic
   // mousedown that browsers fire ~300ms after a touch event.
@@ -66,6 +73,32 @@ function Grid({
     [disabled, onCellMouseEnter],
   )
 
+  // Arrow key navigation: move focus between cells
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const dirs: Record<string, [number, number]> = {
+        ArrowUp: [-1, 0],
+        ArrowDown: [1, 0],
+        ArrowLeft: [0, -1],
+        ArrowRight: [0, 1],
+      }
+      const dir = dirs[e.key]
+      if (!dir) return
+
+      const active = document.activeElement as HTMLElement | null
+      const rAttr = active?.dataset.row
+      const cAttr = active?.dataset.col
+      if (rAttr === undefined || cAttr === undefined) return
+
+      e.preventDefault()
+      const nr = Math.max(0, Math.min(rows - 1, parseInt(rAttr) + dir[0]))
+      const nc = Math.max(0, Math.min(cols - 1, parseInt(cAttr) + dir[1]))
+      const target = document.querySelector<HTMLElement>(`[data-row="${nr}"][data-col="${nc}"]`)
+      target?.focus()
+    },
+    [rows, cols],
+  )
+
   return (
     <div
       className="grid-wrapper"
@@ -73,6 +106,7 @@ function Grid({
       aria-label="Nonogram grid"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
+      onKeyDown={handleKeyDown}
       style={{
         display: 'grid',
         gridTemplateColumns: `var(--clue-size) repeat(${cols}, var(--cell-size))`,
@@ -89,7 +123,7 @@ function Grid({
       {colClues.map((clue, c) => (
         <div
           key={`col-${c}`}
-          className="clue clue--col"
+          className={`clue clue--col${doneCols[c] ? ' clue--done' : ''}`}
           aria-label={`Column ${c + 1}: ${clue.join(' ') || '0'}`}
         >
           {clue.length ? clue.join(' ') : '0'}
@@ -99,7 +133,7 @@ function Grid({
       {rowClues.map((clue, r) => (
         <Fragment key={r}>
           <div
-            className="clue clue--row"
+            className={`clue clue--row${doneRows[r] ? ' clue--done' : ''}`}
             aria-label={`Row ${r + 1}: ${clue.join(' ') || '0'}`}
           >
             {clue.length ? clue.join(' ') : '0'}
@@ -112,6 +146,7 @@ function Grid({
                 row={r}
                 col={c}
                 state={state}
+                hasError={errorCells.has(`${r},${c}`)}
                 onMouseDown={(mouseLeft) => {
                   // Skip synthetic mouse events fired after a touch interaction
                   if (wasTouchRef.current) { wasTouchRef.current = false; return }

@@ -108,6 +108,17 @@ body {
   font-weight: bold;
 }
 
+/* Completed row/column clue: dim when the clue is fully satisfied */
+.clue--done {
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+
+/* Error highlight: briefly shown on incorrect filled cells after clicking Check */
+.cell--error {
+  background: #f99 !important;
+}
+
 
 /* Game */
 .game {
@@ -298,4 +309,40 @@ body {
 .create-grid-cell {
   min-width: var(--cell-size);
   min-height: var(--cell-size);
+}
+
+/* Live clue preview in Create mode */
+.create-preview-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+}
+
+.create-preview-colclues {
+  display: flex;
+  flex-direction: row;
+  margin-left: 0;
+}
+
+.create-preview-corner {
+  min-width: var(--clue-size);
+  min-height: var(--clue-size);
+  flex-shrink: 0;
+}
+
+.create-preview-body {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.create-preview-rowclues {
+  display: flex;
+  flex-direction: column;
+}
+
+.create-clue-cell {
+  min-width: var(--cell-size);
+  min-height: var(--cell-size);
+  font-size: 0.7rem;
 }

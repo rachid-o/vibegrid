@@ -21,6 +21,7 @@ export type Clue = number[]
 export interface Puzzle {
   id: string
   name: string
+  difficulty?: 'easy' | 'medium' | 'hard'
   rows: number
   cols: number
   rowClues: Clue[]

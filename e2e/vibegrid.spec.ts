@@ -513,3 +513,112 @@ test.describe('Copy link in Play mode', () => {
     await expect(copyButton).toHaveText('Copy link', { timeout: 4000 })
   })
 })
+
+// ---------------------------------------------------------------------------
+// Progress save (localStorage)
+// ---------------------------------------------------------------------------
+
+test.describe('Progress save', () => {
+  test('should restore cell state after page reload', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('region', { name: 'Nonogram grid' })).toBeVisible()
+
+    // Default puzzle is test-1x2 (2 cells). Mark cell (1,2) — marking never triggers
+    // a solve, so progress won't be cleared before we can reload.
+    await cell(page, 1, 2).click({ button: 'right' })
+    expect(await cellState(page, 1, 2)).toBe('marked')
+
+    // Reload the page — puzzle stays as test-1x2 (default)
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'Nonogram grid' })).toBeVisible()
+
+    // Progress should be restored
+    expect(await cellState(page, 1, 2)).toBe('marked')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Undo
+// ---------------------------------------------------------------------------
+
+test.describe('Undo', () => {
+  test('Ctrl+Z should undo the last fill action', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel('Select puzzle').selectOption('heart-5')
+    await expect(page.getByRole('region', { name: 'Nonogram grid' })).toBeVisible()
+
+    // Fill a cell
+    await cell(page, 1, 1).click()
+    expect(await cellState(page, 1, 1)).toBe('filled')
+
+    // Undo
+    await page.keyboard.press('Control+z')
+    expect(await cellState(page, 1, 1)).toBe('empty')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Check button
+// ---------------------------------------------------------------------------
+
+test.describe('Check button', () => {
+  test('should briefly highlight incorrectly filled cells', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel('Select puzzle').selectOption('heart-5')
+    await expect(page.getByRole('region', { name: 'Nonogram grid' })).toBeVisible()
+
+    // The heart-5 solution has row 1, col 1 empty (top-left is 0 in solution)
+    // Fill a cell that is NOT in the solution (row 1, col 1 of heart is 0)
+    await cell(page, 1, 1).click()
+    expect(await cellState(page, 1, 1)).toBe('filled')
+
+    // Click Check
+    await page.getByRole('button', { name: 'Check for mistakes' }).click()
+
+    // The incorrect cell should briefly get the error class
+    await expect(cell(page, 1, 1)).toHaveClass(/cell--error/, { timeout: 500 })
+
+    // After ~1.5s it clears
+    await expect(cell(page, 1, 1)).not.toHaveClass(/cell--error/, { timeout: 3000 })
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Row/column completion highlighting
+// ---------------------------------------------------------------------------
+
+test.describe('Row/column completion', () => {
+  test('should dim the row clue when that row is fully satisfied', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('region', { name: 'Nonogram grid' })).toBeVisible()
+
+    // Default puzzle: test-1x2, solution = [[true, false]]
+    // Row 1 clue is [1] — fill col 1 only to satisfy it
+    await cell(page, 1, 1).click()
+    expect(await cellState(page, 1, 1)).toBe('filled')
+
+    // The row clue for row 1 should now have the clue--done class
+    const rowClue = page.getByRole('region', { name: 'Nonogram grid' })
+      .locator('.clue--row').first()
+    await expect(rowClue).toHaveClass(/clue--done/)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Arrow key navigation
+// ---------------------------------------------------------------------------
+
+test.describe('Arrow key navigation', () => {
+  test('ArrowRight should move focus to the next cell in the row', async ({ page }) => {
+    await page.goto('/')
+    await page.getByLabel('Select puzzle').selectOption('heart-5')
+    await expect(page.getByRole('region', { name: 'Nonogram grid' })).toBeVisible()
+
+    // Focus the first cell and press ArrowRight
+    await cell(page, 1, 1).focus()
+    await page.keyboard.press('ArrowRight')
+
+    // The second cell in row 1 should now be focused
+    await expect(cell(page, 1, 2)).toBeFocused()
+  })
+})

@@ -5,6 +5,7 @@ export interface CellProps {
   row: number
   col: number
   state: CellState
+  hasError?: boolean
   onMouseDown: (left: boolean) => void
   onMouseEnter: () => void
   'aria-label': string
@@ -15,7 +16,7 @@ export interface CellProps {
  * Keyboard: focusable; Enter/Space fill, 'x' for mark.
  * data-row/data-col attributes allow touch drag to identify cells via elementFromPoint.
  */
-function Cell({ row, col, state, onMouseDown, onMouseEnter, 'aria-label': ariaLabel }: CellProps) {
+function Cell({ row, col, state, hasError = false, onMouseDown, onMouseEnter, 'aria-label': ariaLabel }: CellProps) {
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault()
     if (e.button === 0) onMouseDown(true)
@@ -40,7 +41,7 @@ function Cell({ row, col, state, onMouseDown, onMouseEnter, 'aria-label': ariaLa
   return (
     <button
       type="button"
-      className={`cell cell--${state}`}
+      className={`cell cell--${state}${hasError ? ' cell--error' : ''}`}
       data-row={row}
       data-col={col}
       onMouseDown={handleMouseDown}

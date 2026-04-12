@@ -11,11 +11,13 @@ function puzzleFromGrid(
   id: string,
   name: string,
   grid: number[][],
+  difficulty?: 'easy' | 'medium' | 'hard',
 ): Puzzle {
   const solution = grid.map((row) => row.map((n) => n === 1))
   return {
     id,
     name,
+    difficulty,
     rows: solution.length,
     cols: solution[0]?.length ?? 0,
     rowClues: rowCluesFromSolution(solution),
@@ -24,33 +26,77 @@ function puzzleFromGrid(
   }
 }
 
-/** Built-in puzzles (3–5 small grids). Includes a minimal 2-cell puzzle for testing. */
+/** Built-in puzzles ordered by difficulty. Includes a minimal 2-cell puzzle for testing. */
 export const BUILT_IN_PUZZLES: Puzzle[] = [
+  // --- Test ---
   puzzleFromGrid('test-1x2', 'Test (1×2)', [
     [1, 0],
   ]),
-  puzzleFromGrid('heart-5', 'Heart (5×5)', [
+
+  // --- Easy (5×5) ---
+  puzzleFromGrid('heart-5', 'Heart', [
     [0, 1, 0, 1, 0],
     [1, 1, 1, 1, 1],
     [1, 1, 1, 1, 1],
     [0, 1, 1, 1, 0],
     [0, 0, 1, 0, 0],
-  ]),
-  puzzleFromGrid('smile-5', 'Smile (5×5)', [
+  ], 'easy'),
+  puzzleFromGrid('smile-5', 'Smile', [
     [0, 0, 1, 0, 0],
     [0, 0, 1, 0, 0],
     [0, 0, 0, 0, 0],
     [1, 0, 0, 0, 1],
     [0, 1, 1, 1, 0],
-  ]),
-  puzzleFromGrid('house-5', 'House (5×5)', [
+  ], 'easy'),
+  puzzleFromGrid('cross-5', 'Cross', [
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+    [1, 1, 1, 1, 1],
+    [0, 0, 1, 0, 0],
+    [0, 0, 1, 0, 0],
+  ], 'easy'),
+  puzzleFromGrid('diamond-5', 'Diamond', [
+    [0, 0, 1, 0, 0],
+    [0, 1, 0, 1, 0],
+    [1, 0, 0, 0, 1],
+    [0, 1, 0, 1, 0],
+    [0, 0, 1, 0, 0],
+  ], 'easy'),
+  puzzleFromGrid('hourglass-5', 'Hourglass', [
+    [1, 1, 1, 1, 1],
+    [0, 1, 1, 1, 0],
+    [0, 0, 1, 0, 0],
+    [0, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1],
+  ], 'easy'),
+
+  // --- Medium (7×7) ---
+  puzzleFromGrid('house-5', 'House', [
     [0, 0, 1, 0, 0],
     [0, 1, 1, 1, 0],
     [1, 1, 1, 1, 1],
     [1, 0, 1, 0, 1],
     [1, 1, 1, 1, 1],
-  ]),
-  puzzleFromGrid('star-7', 'Star (7×7)', [
+  ], 'medium'),
+  puzzleFromGrid('arrow-7', 'Arrow', [
+    [0, 0, 0, 1, 0, 0, 0],
+    [0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 1, 0],
+    [1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 1, 0],
+    [0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 1, 0, 0, 0],
+  ], 'medium'),
+  puzzleFromGrid('tree-7', 'Tree', [
+    [0, 0, 0, 1, 0, 0, 0],
+    [0, 0, 1, 1, 1, 0, 0],
+    [0, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 1, 0, 0, 0],
+    [0, 0, 0, 1, 0, 0, 0],
+    [0, 0, 1, 1, 1, 0, 0],
+  ], 'medium'),
+  puzzleFromGrid('star-7', 'Star', [
     [0, 0, 0, 1, 0, 0, 0],
     [0, 0, 1, 1, 1, 0, 0],
     [0, 1, 1, 1, 1, 1, 0],
@@ -58,8 +104,20 @@ export const BUILT_IN_PUZZLES: Puzzle[] = [
     [0, 0, 1, 1, 1, 0, 0],
     [0, 1, 1, 0, 1, 1, 0],
     [1, 1, 0, 0, 0, 1, 1],
-  ]),
-  puzzleFromGrid('boat-10', 'Boat (10×10)', [
+  ], 'medium'),
+  puzzleFromGrid('lock-8', 'Lock', [
+    [0, 0, 1, 1, 1, 1, 0, 0],
+    [0, 1, 0, 0, 0, 0, 1, 0],
+    [0, 1, 0, 0, 0, 0, 1, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1],
+  ], 'medium'),
+
+  // --- Hard (10×10) ---
+  puzzleFromGrid('boat-10', 'Boat', [
     [0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
     [0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
     [0, 0, 0, 1, 1, 1, 1, 1, 0, 0],
@@ -70,5 +128,29 @@ export const BUILT_IN_PUZZLES: Puzzle[] = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
     [0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
-  ]),
+  ], 'hard'),
+  puzzleFromGrid('mountain-10', 'Mountain', [
+    [0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 1, 1, 1, 0, 0, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 0, 0, 0],
+    [0, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  ], 'hard'),
+  puzzleFromGrid('butterfly-10', 'Butterfly', [
+    [1, 1, 0, 0, 0, 0, 0, 0, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 1, 1, 1],
+    [0, 1, 1, 1, 0, 0, 1, 1, 1, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 1, 1, 1, 0, 0, 1, 1, 1, 0],
+    [1, 1, 1, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 0, 0, 0, 0, 0, 0, 1, 1],
+  ], 'hard'),
 ]

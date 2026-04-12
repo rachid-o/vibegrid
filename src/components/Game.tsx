@@ -20,14 +20,25 @@ function applyDragAction(action: DragAction): CellState {
   }
 }
 
-/**
- * Initial grid state: all cells empty.
- */
 function emptyGrid(rows: number, cols: number): CellState[][] {
   return Array.from({ length: rows }, () =>
     Array.from({ length: cols }, () => 'empty'),
   )
 }
+
+function loadProgress(puzzleId: string, rows: number, cols: number): CellState[][] {
+  try {
+    const saved = localStorage.getItem(`vibegrid-progress-${puzzleId}`)
+    if (!saved) return emptyGrid(rows, cols)
+    const parsed = JSON.parse(saved) as CellState[][]
+    if (Array.isArray(parsed) && parsed.length === rows && parsed[0]?.length === cols) {
+      return parsed
+    }
+  } catch { /* ignore malformed data */ }
+  return emptyGrid(rows, cols)
+}
+
+const MAX_HISTORY = 50
 
 /**
  * Game container: holds cell state, handles fill/mark via click and drag, checks win.
@@ -35,9 +46,10 @@ function emptyGrid(rows: number, cols: number): CellState[][] {
  */
 function Game({ puzzle, onNextPuzzle }: GameProps) {
   const [gridState, setGridState] = useState<CellState[][]>(() =>
-    emptyGrid(puzzle.rows, puzzle.cols),
+    loadProgress(puzzle.id, puzzle.rows, puzzle.cols),
   )
   const [markMode, setMarkMode] = useState(false)
+  const [errorCells, setErrorCells] = useState<Set<string>>(new Set())
 
   const solved = useMemo(
     () => isSolved(gridState, puzzle.solution),
@@ -45,6 +57,16 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
   )
 
   const dragRef = useRef<{ action: DragAction; painted: Set<string> } | null>(null)
+  const historyRef = useRef<CellState[][][]>([])
+
+  // Persist progress to localStorage; clear on solve so replay starts fresh
+  useEffect(() => {
+    if (!solved) {
+      localStorage.setItem(`vibegrid-progress-${puzzle.id}`, JSON.stringify(gridState))
+    } else {
+      localStorage.removeItem(`vibegrid-progress-${puzzle.id}`)
+    }
+  }, [gridState, puzzle.id, solved])
 
   const applyCell = useCallback(
     (row: number, col: number, action: DragAction) => {
@@ -61,6 +83,10 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
   const handleCellMouseDown = useCallback(
     (row: number, col: number, left: boolean) => {
       if (solved) return
+      // Snapshot current state as undo checkpoint (once per drag/click, not per cell)
+      historyRef.current.push(gridState.map((r) => [...r]))
+      if (historyRef.current.length > MAX_HISTORY) historyRef.current.shift()
+
       const current = gridState[row]?.[col] ?? 'empty'
       const action: DragAction = left
         ? current === 'filled' ? 'empty' : 'fill'
@@ -82,6 +108,35 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
     },
     [applyCell],
   )
+
+  // Undo on Ctrl+Z / Cmd+Z
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        const prev = historyRef.current.pop()
+        if (prev) setGridState(prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  // Check: briefly highlight incorrectly filled cells (filled but shouldn't be)
+  const handleCheck = useCallback(() => {
+    if (solved) return
+    const errors = new Set<string>()
+    for (let r = 0; r < puzzle.rows; r++) {
+      for (let c = 0; c < puzzle.cols; c++) {
+        if (gridState[r]?.[c] === 'filled' && !puzzle.solution[r]?.[c]) {
+          errors.add(`${r},${c}`)
+        }
+      }
+    }
+    setErrorCells(errors)
+    const timer = setTimeout(() => setErrorCells(new Set()), 1500)
+    return () => clearTimeout(timer)
+  }, [gridState, puzzle, solved])
 
   useEffect(() => {
     const stop = () => { dragRef.current = null }
@@ -114,6 +169,16 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
         >
           Mark ✕
         </button>
+        {!solved && (
+          <button
+            type="button"
+            className="mode-btn"
+            onClick={handleCheck}
+            aria-label="Check for mistakes"
+          >
+            Check
+          </button>
+        )}
       </div>
       <Grid
         puzzle={puzzle}
@@ -122,6 +187,7 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
         onCellMouseEnter={handleCellMouseEnter}
         markMode={markMode}
         disabled={solved}
+        errorCells={errorCells}
       />
       {solved && (
         <div className="game-complete" role="status">

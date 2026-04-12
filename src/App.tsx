@@ -107,7 +107,7 @@ function App() {
             >
               {puzzleOptions.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {p.name}{p.difficulty ? ` · ${p.difficulty}` : ''}
                 </option>
               ))}
             </select>
