@@ -1,4 +1,4 @@
-import { useState, useCallback, useLayoutEffect } from 'react'
+import { useState, useCallback, useEffect, useLayoutEffect } from 'react'
 import { BUILT_IN_PUZZLES } from './data/puzzles'
 import type { Puzzle } from './types/puzzle'
 import { decodePuzzleFromUrl, encodePuzzleForUrl } from './lib/urlPuzzle'
@@ -25,6 +25,12 @@ function App() {
   const [mode, setMode] = useState<AppMode>('play')
   const [puzzle, setPuzzle] = useState<Puzzle>(getInitialPuzzle)
   const [copyFeedback, setCopyFeedback] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [devMode, setDevMode] = useState(() => localStorage.getItem('vibegrid-devmode') === 'true')
+
+  useEffect(() => {
+    localStorage.setItem('vibegrid-devmode', String(devMode))
+  }, [devMode])
 
   // When a new service worker takes control, reload to get fresh assets
   useLayoutEffect(() => {
@@ -119,6 +125,7 @@ function App() {
               const next = puzzleOptions[idx + 1]
               return next ? () => setPuzzle(next) : undefined
             })()}
+            devMode={devMode}
           />
           <div className="play-actions-bar">
             <button
@@ -146,6 +153,15 @@ function App() {
             >
               {theme === 'dark' ? '☀' : '☽'}
             </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Settings"
+              title="Settings"
+            >
+              ⚙
+            </button>
           </div>
         </>
       )}
@@ -159,7 +175,40 @@ function App() {
           onCopyLink={copyPuzzleToClipboard}
           theme={theme}
           onToggleTheme={toggleTheme}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
+      )}
+
+      {settingsOpen && (
+        <div
+          className="settings-overlay"
+          onClick={() => setSettingsOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Settings"
+        >
+          <div className="settings-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="settings-header">
+              <h2>Settings</h2>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setSettingsOpen(false)}
+                aria-label="Close settings"
+              >
+                ✕
+              </button>
+            </div>
+            <label className="settings-row">
+              <span>Dev mode</span>
+              <input
+                type="checkbox"
+                checked={devMode}
+                onChange={(e) => setDevMode(e.target.checked)}
+              />
+            </label>
+          </div>
+        </div>
       )}
     </main>
   )

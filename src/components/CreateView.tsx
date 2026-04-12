@@ -12,13 +12,14 @@ export interface CreateViewProps {
   onCopyLink: (puzzle: Puzzle) => void
   theme: string
   onToggleTheme: () => void
+  onOpenSettings: () => void
 }
 
 /**
  * Create view: set dimensions, draw solution grid, then play or copy share link.
  * Shows live row/column clue preview as you draw.
  */
-export default function CreateView({ onPlayPuzzle, onCopyLink, theme, onToggleTheme }: CreateViewProps) {
+export default function CreateView({ onPlayPuzzle, onCopyLink, theme, onToggleTheme, onOpenSettings }: CreateViewProps) {
   const [step, setStep] = useState<'dimensions' | 'drawing'>('dimensions')
   const [rows, setRows] = useState(10)
   const [cols, setCols] = useState(10)
@@ -111,6 +112,15 @@ export default function CreateView({ onPlayPuzzle, onCopyLink, theme, onToggleTh
           >
             {theme === 'dark' ? '☀' : '☽'}
           </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onOpenSettings}
+            aria-label="Settings"
+            title="Settings"
+          >
+            ⚙
+          </button>
         </div>
       </div>
     )
@@ -186,6 +196,15 @@ export default function CreateView({ onPlayPuzzle, onCopyLink, theme, onToggleTh
           style={{ marginLeft: 'auto' }}
         >
           {theme === 'dark' ? '☀' : '☽'}
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onOpenSettings}
+          aria-label="Settings"
+          title="Settings"
+        >
+          ⚙
         </button>
       </div>
     </div>

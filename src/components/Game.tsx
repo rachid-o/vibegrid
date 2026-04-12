@@ -7,6 +7,7 @@ import Grid from './Grid'
 export interface GameProps {
   puzzle: Puzzle
   onNextPuzzle?: () => void
+  devMode?: boolean
 }
 
 type DragAction = 'fill' | 'empty' | 'mark' | 'unmark'
@@ -44,7 +45,7 @@ const MAX_HISTORY = 50
  * Game container: holds cell state, handles fill/mark via click and drag, checks win.
  * markMode toggles whether interactions fill or mark cells (used for touch devices).
  */
-function Game({ puzzle, onNextPuzzle }: GameProps) {
+function Game({ puzzle, onNextPuzzle, devMode = false }: GameProps) {
   const [gridState, setGridState] = useState<CellState[][]>(() =>
     loadProgress(puzzle.id, puzzle.rows, puzzle.cols),
   )
@@ -60,6 +61,9 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
   const historyRef = useRef<CellState[][][]>([])
   const gameRef = useRef<HTMLDivElement>(null)
   const [cellVars, setCellVars] = useState<Record<string, string>>({})
+  const [cellPx, setCellPx] = useState(28)
+  const [cluePx, setCluePx] = useState(48)
+  const [containerW, setContainerW] = useState(0)
 
   // Dynamically size cells so the grid fills the available container width.
   // Uses clue-to-cell ratio of 1.6 to derive both --cell-size and --clue-size.
@@ -68,11 +72,14 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
     if (!game) return
     const calc = (width: number) => {
       if (width < 50) return
+      setContainerW(width)
       const RATIO = 1.6
       const rawCell = Math.floor(width / (RATIO + puzzle.cols))
-      const cellPx = Math.min(28, Math.max(16, rawCell))
-      const cluePx = Math.max(32, Math.min(56, Math.round(cellPx * RATIO)))
-      setCellVars({ '--cell-size': `${cellPx}px`, '--clue-size': `${cluePx}px` })
+      const cell = Math.min(28, Math.max(16, rawCell))
+      const clue = Math.max(32, Math.min(56, Math.round(cell * RATIO)))
+      setCellPx(cell)
+      setCluePx(clue)
+      setCellVars({ '--cell-size': `${cell}px`, '--clue-size': `${clue}px` })
     }
     const ro = new ResizeObserver((entries) => {
       calc(entries[0]?.contentRect.width ?? game.clientWidth)
@@ -231,6 +238,15 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
               Next puzzle →
             </button>
           )}
+        </div>
+      )}
+      {devMode && (
+        <div className="dev-info" aria-hidden="true">
+          <div>Screen: {window.innerWidth}×{window.innerHeight}px · container: {containerW}px</div>
+          <div>
+            Grid: {cluePx + puzzle.cols * cellPx}×{cluePx + puzzle.rows * cellPx}px
+            &nbsp;({puzzle.cols}×{puzzle.rows} cells · {cellPx}px/cell · clue {cluePx}px)
+          </div>
         </div>
       )}
     </div>
