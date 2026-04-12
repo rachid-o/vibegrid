@@ -75,8 +75,8 @@ function Game({ puzzle, onNextPuzzle, devMode = false }: GameProps) {
       setContainerW(width)
       const RATIO = 1.6
       const rawCell = Math.floor(width / (RATIO + puzzle.cols))
-      const cell = Math.min(28, Math.max(16, rawCell))
-      const clue = Math.max(32, Math.min(56, Math.round(cell * RATIO)))
+      const cell = Math.min(80, Math.max(16, rawCell))
+      const clue = Math.max(32, Math.min(96, Math.round(cell * RATIO)))
       setCellPx(cell)
       setCluePx(clue)
       setCellVars({ '--cell-size': `${cell}px`, '--clue-size': `${clue}px` })
