@@ -2,6 +2,8 @@ import { memo } from 'react'
 import type { CellState } from '../types/puzzle'
 
 export interface CellProps {
+  row: number
+  col: number
   state: CellState
   onMouseDown: (left: boolean) => void
   onMouseEnter: () => void
@@ -11,8 +13,9 @@ export interface CellProps {
 /**
  * Single nonogram cell. Left-click/drag toggles fill, right-click/drag toggles mark (X).
  * Keyboard: focusable; Enter/Space fill, 'x' for mark.
+ * data-row/data-col attributes allow touch drag to identify cells via elementFromPoint.
  */
-function Cell({ state, onMouseDown, onMouseEnter, 'aria-label': ariaLabel }: CellProps) {
+function Cell({ row, col, state, onMouseDown, onMouseEnter, 'aria-label': ariaLabel }: CellProps) {
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault()
     if (e.button === 0) onMouseDown(true)
@@ -38,6 +41,8 @@ function Cell({ state, onMouseDown, onMouseEnter, 'aria-label': ariaLabel }: Cel
     <button
       type="button"
       className={`cell cell--${state}`}
+      data-row={row}
+      data-col={col}
       onMouseDown={handleMouseDown}
       onMouseEnter={onMouseEnter}
       onContextMenu={handleContextMenu}

@@ -31,11 +31,13 @@ function emptyGrid(rows: number, cols: number): CellState[][] {
 
 /**
  * Game container: holds cell state, handles fill/mark via click and drag, checks win.
+ * markMode toggles whether interactions fill or mark cells (used for touch devices).
  */
 function Game({ puzzle, onNextPuzzle }: GameProps) {
   const [gridState, setGridState] = useState<CellState[][]>(() =>
     emptyGrid(puzzle.rows, puzzle.cols),
   )
+  const [markMode, setMarkMode] = useState(false)
 
   const solved = useMemo(
     () => isSolved(gridState, puzzle.solution),
@@ -84,16 +86,41 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
   useEffect(() => {
     const stop = () => { dragRef.current = null }
     window.addEventListener('mouseup', stop)
-    return () => window.removeEventListener('mouseup', stop)
+    window.addEventListener('touchend', stop)
+    window.addEventListener('touchcancel', stop)
+    return () => {
+      window.removeEventListener('mouseup', stop)
+      window.removeEventListener('touchend', stop)
+      window.removeEventListener('touchcancel', stop)
+    }
   }, [])
 
   return (
     <div className="game">
+      <div className="game-mode-toggle" role="group" aria-label="Interaction mode">
+        <button
+          type="button"
+          className={markMode ? 'mode-btn' : 'mode-btn active'}
+          onClick={() => setMarkMode(false)}
+          aria-pressed={!markMode}
+        >
+          Fill
+        </button>
+        <button
+          type="button"
+          className={markMode ? 'mode-btn active' : 'mode-btn'}
+          onClick={() => setMarkMode(true)}
+          aria-pressed={markMode}
+        >
+          Mark ✕
+        </button>
+      </div>
       <Grid
         puzzle={puzzle}
         gridState={gridState}
         onCellMouseDown={handleCellMouseDown}
         onCellMouseEnter={handleCellMouseEnter}
+        markMode={markMode}
         disabled={solved}
       />
       {solved && (

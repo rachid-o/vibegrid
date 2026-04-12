@@ -1,4 +1,4 @@
-import { memo, Fragment } from 'react'
+import { memo, Fragment, useCallback } from 'react'
 import type { Puzzle } from '../types/puzzle'
 import type { CellState } from '../types/puzzle'
 import Cell from './Cell'
@@ -8,27 +8,66 @@ export interface GridProps {
   gridState: CellState[][]
   onCellMouseDown: (row: number, col: number, left: boolean) => void
   onCellMouseEnter: (row: number, col: number) => void
+  markMode: boolean
   disabled?: boolean
+}
+
+function getCellAtPoint(x: number, y: number): { row: number; col: number } | null {
+  const el = document.elementFromPoint(x, y)
+  const btn = el?.closest('[data-row]') as HTMLElement | null
+  if (!btn) return null
+  const row = parseInt(btn.dataset.row ?? '', 10)
+  const col = parseInt(btn.dataset.col ?? '', 10)
+  if (isNaN(row) || isNaN(col)) return null
+  return { row, col }
 }
 
 /**
  * Renders the nonogram grid with row/column clues and interactive cells.
  * Layout: corner (top-left), column clues on top, row clues on left, grid in the rest.
+ * Touch events on the wrapper translate to the same onCellMouseDown/onCellMouseEnter calls.
  */
 function Grid({
   puzzle,
   gridState,
   onCellMouseDown,
   onCellMouseEnter,
+  markMode,
   disabled = false,
 }: GridProps) {
   const { rows, cols, rowClues, colClues } = puzzle
+
+  const handleTouchStart = useCallback(
+    (e: React.TouchEvent) => {
+      if (disabled) return
+      e.preventDefault()
+      const touch = e.touches[0]
+      if (!touch) return
+      const cell = getCellAtPoint(touch.clientX, touch.clientY)
+      if (cell) onCellMouseDown(cell.row, cell.col, !markMode)
+    },
+    [disabled, markMode, onCellMouseDown],
+  )
+
+  const handleTouchMove = useCallback(
+    (e: React.TouchEvent) => {
+      if (disabled) return
+      e.preventDefault()
+      const touch = e.touches[0]
+      if (!touch) return
+      const cell = getCellAtPoint(touch.clientX, touch.clientY)
+      if (cell) onCellMouseEnter(cell.row, cell.col)
+    },
+    [disabled, onCellMouseEnter],
+  )
 
   return (
     <div
       className="grid-wrapper"
       role="region"
       aria-label="Nonogram grid"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
       style={{
         display: 'grid',
         gridTemplateColumns: `var(--clue-size) repeat(${cols}, var(--cell-size))`,
@@ -36,6 +75,7 @@ function Grid({
         gap: 0,
         width: 'fit-content',
         userSelect: 'none',
+        touchAction: 'none',
       }}
     >
       {/* Corner */}
@@ -64,6 +104,8 @@ function Grid({
             return (
               <Cell
                 key={`${r}-${c}`}
+                row={r}
+                col={c}
                 state={state}
                 onMouseDown={(left) => !disabled && onCellMouseDown(r, c, left)}
                 onMouseEnter={() => !disabled && onCellMouseEnter(r, c)}

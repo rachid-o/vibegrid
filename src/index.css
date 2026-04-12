@@ -109,6 +109,29 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.game-mode-toggle {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.mode-btn {
+  padding: 0.4rem 0.75rem;
+  min-height: 44px;
+  font-size: 1rem;
+  border: 1px solid var(--color-border, #333);
+  border-radius: 4px;
+  background: var(--color-bg, #fff);
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  font-weight: 600;
+  background: var(--color-border, #333);
+  color: #fff;
 }
 
 .game-complete {
@@ -162,11 +185,19 @@ body {
 
 .copy-link-btn {
   padding: 0.35rem 0.6rem;
+  min-height: 44px;
   font-size: 0.9rem;
   border: 1px solid var(--color-border, #333);
   border-radius: 4px;
   background: var(--color-bg, #fff);
   cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --cell-size: 22px;
+    --clue-size: 36px;
+  }
 }
 
 .app-nav {
@@ -177,6 +208,7 @@ body {
 
 .app-nav-btn {
   padding: 0.4rem 0.75rem;
+  min-height: 44px;
   font-size: 1rem;
   border: 1px solid var(--color-border, #333);
   border-radius: 4px;
