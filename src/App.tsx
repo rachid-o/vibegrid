@@ -135,15 +135,15 @@ function App() {
               className="create-action-btn"
               onClick={() => setMode('create')}
             >
-              Create
+              Create puzzle
             </button>
             <button
               type="button"
               className="create-action-btn"
               onClick={handleCopyLink}
-              aria-label="Copy share link"
+              aria-label="Share this puzzle"
             >
-              {copyFeedback ? 'Link copied!' : 'Copy link'}
+              {copyFeedback ? 'Link copied!' : 'Share this puzzle'}
             </button>
           </div>
         </>
