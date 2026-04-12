@@ -9,7 +9,10 @@
       "Bash(git push:*)",
       "Bash(npx playwright:*)",
       "Bash(VITE_BASE_PATH=/vibegrid/ npm run build)",
-      "Bash(git pull:*)"
+      "Bash(git pull:*)",
+      "Bash(npx npm-check-updates:*)",
+      "Bash(npm show:*)",
+      "Bash(npm audit:*)"
     ]
   }
 }
