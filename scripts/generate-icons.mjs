@@ -1,11 +1,18 @@
 /**
- * Generates 192x192 and 512x512 PNG icons for PWA using only Node built-ins (fs, zlib, buffer).
+ * Generates 192x192 and 512x512 PNG icons for PWA by rendering the favicon.svg pattern.
+ * Uses only Node built-ins (fs, zlib, buffer) — no extra dependencies.
  * Run: node scripts/generate-icons.mjs
+ *
+ * favicon.svg is a 32x32 grid with 4 squares (stroke-width=2, fill=currentColor=#111 on white):
+ *   (4,4)  8x8 filled   — top-left
+ *   (20,4) 8x8 outline  — top-right
+ *   (4,20) 8x8 outline  — bottom-left
+ *   (20,20) 8x8 filled  — bottom-right
  */
 import fs from 'fs'
 import zlib from 'zlib'
 
-// CRC32 table and function (standard PNG/zip algorithm)
+// CRC32 (standard PNG algorithm)
 const crcTable = new Uint32Array(256)
 for (let n = 0; n < 256; n++) {
   let c = n
@@ -28,30 +35,66 @@ function writeChunk(out, type, data) {
 }
 
 function createPng(size) {
+  // 15% padding on each side — keeps content within the maskable safe zone
+  const padding = Math.round(size * 0.15)
+  const contentSize = size - 2 * padding
+  const scale = contentSize / 32
+
+  // RGB pixel buffer, initialised to white
+  const pixels = Buffer.alloc(size * size * 3, 0xff)
+
+  function setPixel(x, y, r, g, b) {
+    if (x < 0 || x >= size || y < 0 || y >= size) return
+    const i = (y * size + x) * 3
+    pixels[i] = r; pixels[i + 1] = g; pixels[i + 2] = b
+  }
+
+  const [dr, dg, db] = [0x11, 0x11, 0x11] // #111111 — matches favicon currentColor
+  const strokeW = Math.max(1, Math.round(2 * scale)) // SVG stroke-width=2
+
+  // [svgX, svgY, svgW, svgH, filled]
+  const rects = [
+    [4,  4,  8, 8, true],   // top-left: filled
+    [20, 4,  8, 8, false],  // top-right: outline only
+    [4,  20, 8, 8, false],  // bottom-left: outline only
+    [20, 20, 8, 8, true],   // bottom-right: filled
+  ]
+
+  for (const [rx, ry, rw, rh, filled] of rects) {
+    const x0 = padding + Math.round(rx * scale)
+    const y0 = padding + Math.round(ry * scale)
+    const x1 = padding + Math.round((rx + rw) * scale)
+    const y1 = padding + Math.round((ry + rh) * scale)
+
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const onEdge = x < x0 + strokeW || x >= x1 - strokeW ||
+                       y < y0 + strokeW || y >= y1 - strokeW
+        if (filled || onEdge) setPixel(x, y, dr, dg, db)
+      }
+    }
+  }
+
+  // Encode as PNG
   const out = []
-  out.push(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+  out.push(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) // PNG signature
 
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(size, 0)
   ihdr.writeUInt32BE(size, 4)
   ihdr[8] = 8 // bit depth
-  ihdr[9] = 2 // color type RGB
-  ihdr[10] = 0
-  ihdr[11] = 0
-  ihdr[12] = 0
+  ihdr[9] = 2 // color type: RGB
   writeChunk(out, 'IHDR', ihdr)
 
   const raw = []
   for (let y = 0; y < size; y++) {
-    raw.push(0) // filter byte
+    raw.push(0) // filter: None
     for (let x = 0; x < size; x++) {
-      const edge = x < 2 || x >= size - 2 || y < 2 || y >= size - 2
-      const v = edge ? 0x1a : 0x2a
-      raw.push(v, v, v)
+      const i = (y * size + x) * 3
+      raw.push(pixels[i], pixels[i + 1], pixels[i + 2])
     }
   }
-  const idat = zlib.deflateSync(Buffer.from(raw), { level: 9 })
-  writeChunk(out, 'IDAT', idat)
+  writeChunk(out, 'IDAT', zlib.deflateSync(Buffer.from(raw), { level: 9 }))
   writeChunk(out, 'IEND', Buffer.alloc(0))
 
   return Buffer.concat(out)
