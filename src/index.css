@@ -203,6 +203,15 @@ body {
   cursor: pointer;
 }
 
+/* Dark mode — cell/grid colors stay white so the puzzle always looks like paper */
+:root[data-theme="dark"] {
+  --color-bg: #1a1a1a;
+  --color-border: #888;
+  --color-text: #e8e8e8;
+  --color-clue-bg: #2e2e2e;
+  --color-success: #4c4;
+}
+
 @media (max-width: 480px) {
   :root {
     --cell-size: 22px;
@@ -231,8 +240,8 @@ body {
   font-weight: 600;
 }
 
+.theme-btn,
 .reload-btn {
-  margin-left: auto;
   padding: 0.4rem 0.75rem;
   min-height: 44px;
   font-size: 1rem;
@@ -241,6 +250,10 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   cursor: pointer;
+}
+
+.theme-btn {
+  margin-left: auto;
 }
 
 .create-view {

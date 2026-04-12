@@ -1,9 +1,17 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useLayoutEffect } from 'react'
 import { BUILT_IN_PUZZLES } from './data/puzzles'
 import type { Puzzle } from './types/puzzle'
 import { decodePuzzleFromUrl, encodePuzzleForUrl } from './lib/urlPuzzle'
 import Game from './components/Game'
 import CreateView from './components/CreateView'
+
+type Theme = 'light' | 'dark'
+
+function getInitialTheme(): Theme {
+  const saved = localStorage.getItem('vibegrid-theme')
+  if (saved === 'light' || saved === 'dark') return saved
+  return 'light'
+}
 
 function getInitialPuzzle(): Puzzle {
   const decoded = decodePuzzleFromUrl(window.location.hash)
@@ -13,9 +21,20 @@ function getInitialPuzzle(): Puzzle {
 type AppMode = 'play' | 'create'
 
 function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [mode, setMode] = useState<AppMode>('play')
   const [puzzle, setPuzzle] = useState<Puzzle>(getInitialPuzzle)
   const [copyFeedback, setCopyFeedback] = useState(false)
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+    localStorage.setItem('vibegrid-theme', theme)
+  }, [theme])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+  }, [])
 
   const handleCopyLink = useCallback(() => {
     copyPuzzleToClipboard(puzzle)
@@ -54,6 +73,14 @@ function App() {
           aria-current={mode === 'create' ? 'page' : undefined}
         >
           Create
+        </button>
+        <button
+          type="button"
+          className="theme-btn"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        >
+          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
         </button>
         <button
           type="button"
