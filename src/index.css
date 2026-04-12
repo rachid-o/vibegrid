@@ -313,6 +313,7 @@ body {
 }
 
 /* Fixed bar pinned to the bottom of the viewport */
+.play-actions-bar,
 .create-actions-bar {
   position: fixed;
   bottom: 0;

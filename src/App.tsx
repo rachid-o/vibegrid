@@ -63,7 +63,7 @@ function App() {
       : [puzzle, ...BUILT_IN_PUZZLES]
 
   return (
-    <main style={{ padding: '1rem', maxWidth: '100%' }}>
+    <main style={{ padding: '1rem', maxWidth: '100%', paddingBottom: '5rem' }}>
       <h1>Vibegrid</h1>
       <nav className="app-nav" aria-label="Main">
         <button
@@ -73,14 +73,6 @@ function App() {
           aria-current={mode === 'play' ? 'page' : undefined}
         >
           Play
-        </button>
-        <button
-          type="button"
-          className={mode === 'create' ? 'app-nav-btn active' : 'app-nav-btn'}
-          onClick={() => setMode('create')}
-          aria-current={mode === 'create' ? 'page' : undefined}
-        >
-          Create
         </button>
         <button
           type="button"
@@ -127,14 +119,6 @@ function App() {
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              aria-label="Copy share link"
-              className="copy-link-btn"
-            >
-              {copyFeedback ? 'Link copied!' : 'Copy link'}
-            </button>
           </div>
           <Game
             key={puzzle.id}
@@ -145,6 +129,23 @@ function App() {
               return next ? () => setPuzzle(next) : undefined
             })()}
           />
+          <div className="play-actions-bar">
+            <button
+              type="button"
+              className="create-action-btn"
+              onClick={() => setMode('create')}
+            >
+              Create
+            </button>
+            <button
+              type="button"
+              className="create-action-btn"
+              onClick={handleCopyLink}
+              aria-label="Copy share link"
+            >
+              {copyFeedback ? 'Link copied!' : 'Copy link'}
+            </button>
+          </div>
         </>
       )}
 
