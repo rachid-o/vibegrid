@@ -51,7 +51,6 @@ function Grid({
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
       if (disabled) return
-      e.preventDefault()
       wasTouchRef.current = true
       const touch = e.touches[0]
       if (!touch) return
@@ -64,7 +63,6 @@ function Grid({
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
       if (disabled) return
-      e.preventDefault()
       const touch = e.touches[0]
       if (!touch) return
       const cell = getCellAtPoint(touch.clientX, touch.clientY)
