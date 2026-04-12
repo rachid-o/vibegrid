@@ -6,6 +6,7 @@ import Grid from './Grid'
 
 export interface GameProps {
   puzzle: Puzzle
+  onNextPuzzle?: () => void
 }
 
 type DragAction = 'fill' | 'empty' | 'mark' | 'unmark'
@@ -31,7 +32,7 @@ function emptyGrid(rows: number, cols: number): CellState[][] {
 /**
  * Game container: holds cell state, handles fill/mark via click and drag, checks win.
  */
-function Game({ puzzle }: GameProps) {
+function Game({ puzzle, onNextPuzzle }: GameProps) {
   const [gridState, setGridState] = useState<CellState[][]>(() =>
     emptyGrid(puzzle.rows, puzzle.cols),
   )
@@ -96,9 +97,14 @@ function Game({ puzzle }: GameProps) {
         disabled={solved}
       />
       {solved && (
-        <p className="game-complete" role="status">
-          Puzzle complete!
-        </p>
+        <div className="game-complete" role="status">
+          <p>Puzzle complete!</p>
+          {onNextPuzzle && (
+            <button type="button" className="next-puzzle-btn" onClick={onNextPuzzle}>
+              Next puzzle →
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

@@ -85,7 +85,15 @@ function App() {
               {copyFeedback ? 'Link copied!' : 'Copy link'}
             </button>
           </div>
-          <Game key={puzzle.id} puzzle={puzzle} />
+          <Game
+            key={puzzle.id}
+            puzzle={puzzle}
+            onNextPuzzle={(() => {
+              const idx = puzzleOptions.findIndex((p) => p.id === puzzle.id)
+              const next = puzzleOptions[idx + 1]
+              return next ? () => setPuzzle(next) : undefined
+            })()}
+          />
         </>
       )}
 

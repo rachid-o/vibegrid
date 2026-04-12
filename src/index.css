@@ -112,8 +112,32 @@ body {
 }
 
 .game-complete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 600;
   color: var(--color-success, #0a0);
+}
+
+.game-complete p {
+  margin: 0;
+}
+
+.next-puzzle-btn {
+  padding: 0.4rem 0.9rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 2px solid var(--color-success, #0a0);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-success, #0a0);
+  cursor: pointer;
+}
+
+.next-puzzle-btn:hover {
+  background: var(--color-success, #0a0);
+  color: #fff;
 }
 
 /* Puzzle selector */
