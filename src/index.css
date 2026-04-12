@@ -95,12 +95,6 @@ body {
   font-weight: bold;
 }
 
-.cell-fill {
-  width: 60%;
-  height: 60%;
-  background: currentColor;
-  border-radius: 1px;
-}
 
 /* Game */
 .game {

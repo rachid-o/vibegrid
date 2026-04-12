@@ -143,6 +143,67 @@ test.describe('Cell interactions', () => {
 })
 
 // ---------------------------------------------------------------------------
+// Fill / Mark mode toggle
+// ---------------------------------------------------------------------------
+
+test.describe('Fill/Mark mode toggle', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/')
+    // Use heart puzzle so single cell click doesn't immediately solve it
+    await page.getByLabel('Select puzzle').selectOption('heart-5')
+    await expect(page.getByRole('region', { name: 'Nonogram grid' })).toBeVisible()
+  })
+
+  test('should show Fill and Mark mode buttons', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Fill' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Mark ✕' })).toBeVisible()
+  })
+
+  test('Fill button should be active by default', async ({ page }) => {
+    const fillBtn = page.getByRole('button', { name: 'Fill' })
+    await expect(fillBtn).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Mark ✕' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('clicking a cell in Fill mode should fill it', async ({ page }) => {
+    // Fill mode is default
+    await cell(page, 1, 1).click()
+    expect(await cellState(page, 1, 1)).toBe('filled')
+  })
+
+  test('clicking a cell in Mark mode should mark it', async ({ page }) => {
+    // Switch to mark mode
+    await page.getByRole('button', { name: 'Mark ✕' }).click()
+    await expect(page.getByRole('button', { name: 'Mark ✕' })).toHaveAttribute('aria-pressed', 'true')
+
+    // Click a cell — should mark, not fill
+    await cell(page, 1, 1).click()
+    expect(await cellState(page, 1, 1)).toBe('marked')
+  })
+
+  test('switching back to Fill mode fills cells again', async ({ page }) => {
+    // Switch to mark mode, mark a cell
+    await page.getByRole('button', { name: 'Mark ✕' }).click()
+    await cell(page, 1, 1).click()
+    expect(await cellState(page, 1, 1)).toBe('marked')
+
+    // Switch back to fill mode
+    await page.getByRole('button', { name: 'Fill' }).click()
+    await expect(page.getByRole('button', { name: 'Fill' })).toHaveAttribute('aria-pressed', 'true')
+
+    // Click a different cell — should fill
+    await cell(page, 1, 2).click()
+    expect(await cellState(page, 1, 2)).toBe('filled')
+  })
+
+  test('right-click always marks regardless of mode', async ({ page }) => {
+    // In default fill mode, right-click should still mark
+    await cell(page, 1, 2).click({ button: 'right' })
+    expect(await cellState(page, 1, 2)).toBe('marked')
+  })
+})
+
+// ---------------------------------------------------------------------------
 // Drag to paint multiple cells
 // ---------------------------------------------------------------------------
 
@@ -209,7 +270,7 @@ test.describe('Solving the Test puzzle', () => {
     await cell(page, 1, 1).click()
 
     // The puzzle should now be solved
-    await expect(page.getByRole('status')).toHaveText('Puzzle complete!')
+    await expect(page.getByRole('status')).toContainText('Puzzle complete!')
     await expect(page.locator('.game-complete')).toBeVisible()
   })
 

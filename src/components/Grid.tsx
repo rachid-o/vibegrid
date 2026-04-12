@@ -1,4 +1,4 @@
-import { memo, Fragment, useCallback } from 'react'
+import { memo, Fragment, useCallback, useRef } from 'react'
 import type { Puzzle } from '../types/puzzle'
 import type { CellState } from '../types/puzzle'
 import Cell from './Cell'
@@ -37,10 +37,15 @@ function Grid({
 }: GridProps) {
   const { rows, cols, rowClues, colClues } = puzzle
 
+  // Tracks whether the last interaction was touch, so we can skip the synthetic
+  // mousedown that browsers fire ~300ms after a touch event.
+  const wasTouchRef = useRef(false)
+
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
       if (disabled) return
       e.preventDefault()
+      wasTouchRef.current = true
       const touch = e.touches[0]
       if (!touch) return
       const cell = getCellAtPoint(touch.clientX, touch.clientY)
@@ -107,7 +112,13 @@ function Grid({
                 row={r}
                 col={c}
                 state={state}
-                onMouseDown={(left) => !disabled && onCellMouseDown(r, c, left)}
+                onMouseDown={(mouseLeft) => {
+                  // Skip synthetic mouse events fired after a touch interaction
+                  if (wasTouchRef.current) { wasTouchRef.current = false; return }
+                  // In mark mode, treat left-click as mark (right-click stays mark too)
+                  const left = markMode ? false : mouseLeft
+                  if (!disabled) onCellMouseDown(r, c, left)
+                }}
                 onMouseEnter={() => !disabled && onCellMouseEnter(r, c)}
                 aria-label={`Cell row ${r + 1} column ${c + 1}, ${state}`}
               />

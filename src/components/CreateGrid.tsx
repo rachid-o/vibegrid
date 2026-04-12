@@ -23,6 +23,7 @@ function getCellAtPoint(x: number, y: number): { row: number; col: number } | nu
  */
 function CreateGrid({ rows, cols, solution, onToggle }: CreateGridProps) {
   const dragRef = useRef<{ fill: boolean; painted: Set<string> } | null>(null)
+  const wasTouchRef = useRef(false)
 
   useEffect(() => {
     const stop = () => { dragRef.current = null }
@@ -49,6 +50,7 @@ function CreateGrid({ rows, cols, solution, onToggle }: CreateGridProps) {
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
       e.preventDefault()
+      wasTouchRef.current = true
       const touch = e.touches[0]
       if (!touch) return
       const cell = getCellAtPoint(touch.clientX, touch.clientY)
@@ -102,6 +104,7 @@ function CreateGrid({ rows, cols, solution, onToggle }: CreateGridProps) {
             data-row={r}
             data-col={c}
             onMouseDown={(e) => {
+              if (wasTouchRef.current) { wasTouchRef.current = false; return }
               e.preventDefault()
               const targetFill = !filled
               dragRef.current = { fill: targetFill, painted: new Set([`${r},${c}`]) }
@@ -112,7 +115,6 @@ function CreateGrid({ rows, cols, solution, onToggle }: CreateGridProps) {
             draggable={false}
             aria-label={`Cell ${r + 1}, ${c + 1}: ${filled ? 'filled' : 'empty'}`}
           >
-            {filled && <span className="cell-fill" aria-hidden />}
           </button>
         )
       })}

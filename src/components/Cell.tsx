@@ -51,7 +51,6 @@ function Cell({ row, col, state, onMouseDown, onMouseEnter, 'aria-label': ariaLa
       aria-label={ariaLabel}
     >
       {state === 'marked' && <span className="cell-mark" aria-hidden>✕</span>}
-      {state === 'filled' && <span className="cell-fill" aria-hidden />}
     </button>
   )
 }
