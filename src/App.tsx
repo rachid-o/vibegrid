@@ -55,6 +55,14 @@ function App() {
         >
           Create
         </button>
+        <button
+          type="button"
+          className="reload-btn"
+          onClick={() => window.location.reload()}
+          aria-label="Reload app"
+        >
+          Reload
+        </button>
       </nav>
 
       {mode === 'play' && (
