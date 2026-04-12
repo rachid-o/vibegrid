@@ -25,10 +25,15 @@ async function cellState(page: Page, row: number, col: number): Promise<string> 
 test.describe('Game loading', () => {
   test('should load the page without console errors', async ({ page }) => {
     const consoleErrors: string[] = []
+    const pageErrors: string[] = []
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
         consoleErrors.push(msg.text())
       }
+    })
+    // Catch uncaught JS exceptions (e.g. stale Vite cache / HMR runtime mismatch)
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message)
     })
 
     await page.goto('/')
@@ -39,6 +44,7 @@ test.describe('Game loading', () => {
       (e) => !e.includes('service-worker') && !e.includes('workbox'),
     )
     expect(realErrors).toEqual([])
+    expect(pageErrors).toEqual([])
   })
 
   test('should display the page title', async ({ page }) => {
