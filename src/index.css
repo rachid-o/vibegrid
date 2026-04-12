@@ -7,6 +7,34 @@
   text-rendering: optimizeLegibility;
   --cell-size: 28px;
   --clue-size: 48px;
+  /* Light mode defaults */
+  --color-bg: #fff;
+  --color-border: #333;
+  --color-text: #111;
+  --color-cell-bg: #fff;
+  --color-clue-bg: #eee;
+  --color-filled: #111;
+  --color-cell-hover: #f0f0f0;
+  --color-filled-hover: #333;
+  --color-marked-bg: #f8f8f8;
+  --color-marked: #999;
+  --color-success: #0a0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1a1a1a;
+    --color-border: #888;
+    --color-text: #e8e8e8;
+    --color-cell-bg: #2a2a2a;
+    --color-clue-bg: #2e2e2e;
+    --color-filled: #e8e8e8;
+    --color-cell-hover: #3a3a3a;
+    --color-filled-hover: #bbb;
+    --color-marked-bg: #2a2a2a;
+    --color-marked: #888;
+    --color-success: #4c4;
+  }
 }
 
 * {
@@ -24,14 +52,14 @@ body {
 
 /* Nonogram grid */
 .grid-wrapper {
-  border: 1px solid var(--color-border, #333);
-  background: var(--color-bg, #fff);
+  border: 1px solid var(--color-\1);
+  background: var(--color-\1);
 }
 
 .grid-corner {
-  background: var(--color-clue-bg, #eee);
-  border-right: 1px solid var(--color-border, #333);
-  border-bottom: 1px solid var(--color-border, #333);
+  background: var(--color-\1);
+  border-right: 1px solid var(--color-\1);
+  border-bottom: 1px solid var(--color-\1);
 }
 
 .clue {
@@ -40,10 +68,10 @@ body {
   justify-content: center;
   padding: 2px;
   font-size: 0.75rem;
-  color: var(--color-text, #111);
-  background: var(--color-clue-bg, #eee);
-  border-right: 1px solid var(--color-border, #333);
-  border-bottom: 1px solid var(--color-border, #333);
+  color: var(--color-\1);
+  background: var(--color-\1);
+  border-right: 1px solid var(--color-\1);
+  border-bottom: 1px solid var(--color-\1);
   min-width: var(--cell-size);
   min-height: var(--cell-size);
 }
@@ -64,8 +92,8 @@ body {
   height: var(--cell-size);
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-border, #333);
-  background: var(--color-cell-bg, #fff);
+  border: 1px solid var(--color-\1);
+  background: var(--color-\1);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -75,20 +103,20 @@ body {
 }
 
 .cell:hover {
-  background: var(--color-cell-hover, #f0f0f0);
+  background: var(--color-\1);
 }
 
 .cell--filled {
-  background: var(--color-filled, #111);
+  background: var(--color-\1);
 }
 
 .cell--filled:hover {
-  background: var(--color-filled-hover, #333);
+  background: var(--color-\1);
 }
 
 .cell--marked {
-  background: var(--color-marked-bg, #f8f8f8);
-  color: var(--color-marked, #999);
+  background: var(--color-\1);
+  color: var(--color-\1);
 }
 
 .cell-mark {
@@ -116,16 +144,17 @@ body {
   padding: 0.4rem 0.75rem;
   min-height: 44px;
   font-size: 1rem;
-  border: 1px solid var(--color-border, #333);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: var(--color-bg, #fff);
+  background: var(--color-bg);
+  color: var(--color-text);
   cursor: pointer;
 }
 
 .mode-btn.active {
   font-weight: 600;
-  background: var(--color-border, #333);
-  color: #fff;
+  background: var(--color-border);
+  color: var(--color-bg);
 }
 
 .game-complete {
@@ -134,7 +163,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   font-weight: 600;
-  color: var(--color-success, #0a0);
+  color: var(--color-\1);
 }
 
 .game-complete p {
@@ -145,15 +174,15 @@ body {
   padding: 0.4rem 0.9rem;
   font-size: 1rem;
   font-weight: 600;
-  border: 2px solid var(--color-success, #0a0);
+  border: 2px solid var(--color-\1);
   border-radius: 4px;
   background: transparent;
-  color: var(--color-success, #0a0);
+  color: var(--color-\1);
   cursor: pointer;
 }
 
 .next-puzzle-btn:hover {
-  background: var(--color-success, #0a0);
+  background: var(--color-\1);
   color: #fff;
 }
 
@@ -172,18 +201,20 @@ body {
 .puzzle-select select {
   padding: 0.35rem 0.5rem;
   font-size: 1rem;
-  border: 1px solid var(--color-border, #333);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: var(--color-bg, #fff);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .copy-link-btn {
   padding: 0.35rem 0.6rem;
   min-height: 44px;
   font-size: 0.9rem;
-  border: 1px solid var(--color-border, #333);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: var(--color-bg, #fff);
+  background: var(--color-bg);
+  color: var(--color-text);
   cursor: pointer;
 }
 
@@ -204,9 +235,10 @@ body {
   padding: 0.4rem 0.75rem;
   min-height: 44px;
   font-size: 1rem;
-  border: 1px solid var(--color-border, #333);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: var(--color-bg, #fff);
+  background: var(--color-bg);
+  color: var(--color-text);
   cursor: pointer;
 }
 
@@ -240,8 +272,10 @@ body {
   margin-left: 0.5rem;
   padding: 0.35rem 0.5rem;
   font-size: 1rem;
-  border: 1px solid var(--color-border, #333);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-text);
   min-width: 12rem;
 }
 
