@@ -299,13 +299,31 @@ body {
   margin-top: 0.5rem;
 }
 
-.create-dimensions,
-.create-actions {
+/* Drawing step: leave room at the bottom for the fixed action bar */
+.create-view--drawing {
+  padding-bottom: 4rem;
+}
+
+.create-dimensions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin: 1rem 0;
+}
+
+/* Fixed bar pinned to the bottom of the viewport */
+.create-actions-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  padding-bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
 }
 
 .create-dimensions label,

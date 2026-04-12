@@ -103,67 +103,66 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
   }
 
   return (
-    <div className="create-view">
-      <div className="create-draw">
-        <div className="create-name">
-          <label htmlFor="create-puzzle-name">Puzzle name:</label>
-          <input
-            id="create-puzzle-name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="My puzzle"
-            aria-label="Puzzle name"
-          />
-        </div>
+    <div className="create-view create-view--drawing">
+      <div className="create-name">
+        <label htmlFor="create-puzzle-name">Puzzle name:</label>
+        <input
+          id="create-puzzle-name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="My puzzle"
+          aria-label="Puzzle name"
+        />
+      </div>
 
-        {/* Grid with live clue preview */}
-        <div className="create-preview-wrapper">
-          {/* Column clues above the grid */}
-          <div className="create-preview-colclues">
-            <div className="create-preview-corner" />
-            {colClues.map((clue, c) => (
-              <div key={c} className="clue clue--col create-clue-cell">
-                {clue.length ? clue.map((n, i) => <span key={i}>{n}</span>) : <span>0</span>}
+      {/* Grid with live clue preview */}
+      <div className="create-preview-wrapper">
+        {/* Column clues above the grid */}
+        <div className="create-preview-colclues">
+          <div className="create-preview-corner" />
+          {colClues.map((clue, c) => (
+            <div key={c} className="clue clue--col create-clue-cell">
+              {clue.length ? clue.map((n, i) => <span key={i}>{n}</span>) : <span>0</span>}
+            </div>
+          ))}
+        </div>
+        {/* Row clues left of grid + the grid itself */}
+        <div className="create-preview-body">
+          <div className="create-preview-rowclues">
+            {rowClues.map((clue, r) => (
+              <div key={r} className="clue clue--row create-clue-cell">
+                {clue.length ? clue.join(' ') : '0'}
               </div>
             ))}
           </div>
-          {/* Row clues left of grid + the grid itself */}
-          <div className="create-preview-body">
-            <div className="create-preview-rowclues">
-              {rowClues.map((clue, r) => (
-                <div key={r} className="clue clue--row create-clue-cell">
-                  {clue.length ? clue.join(' ') : '0'}
-                </div>
-              ))}
-            </div>
-            <CreateGrid
-              rows={rows}
-              cols={cols}
-              solution={solution}
-              onToggle={handleToggle}
-            />
-          </div>
+          <CreateGrid
+            rows={rows}
+            cols={cols}
+            solution={solution}
+            onToggle={handleToggle}
+          />
         </div>
+      </div>
 
-        <div className="create-actions">
-          <button
-            type="button"
-            onClick={handlePlay}
-            className="create-action-btn"
-            aria-label="Play this puzzle"
-          >
-            Play this puzzle
-          </button>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="create-action-btn"
-            aria-label="Copy share link"
-          >
-            {copyFeedback ? 'Link copied!' : 'Copy share link'}
-          </button>
-        </div>
+      {/* Fixed action bar at the bottom of the viewport */}
+      <div className="create-actions-bar">
+        <button
+          type="button"
+          onClick={handlePlay}
+          className="create-action-btn"
+          aria-label="Play this puzzle"
+        >
+          Play this puzzle
+        </button>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="create-action-btn"
+          aria-label="Copy share link"
+        >
+          {copyFeedback ? 'Link copied!' : 'Copy share link'}
+        </button>
       </div>
     </div>
   )
