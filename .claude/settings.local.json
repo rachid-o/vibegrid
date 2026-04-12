@@ -12,7 +12,8 @@
       "Bash(git pull:*)",
       "Bash(npx npm-check-updates:*)",
       "Bash(npm show:*)",
-      "Bash(npm audit:*)"
+      "Bash(npm audit:*)",
+      "Bash(npx tsx:*)"
     ]
   }
 }

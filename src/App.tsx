@@ -26,6 +26,14 @@ function App() {
   const [puzzle, setPuzzle] = useState<Puzzle>(getInitialPuzzle)
   const [copyFeedback, setCopyFeedback] = useState(false)
 
+  // When a new service worker takes control, reload to get fresh assets
+  useLayoutEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      window.location.reload()
+    })
+  }, [])
+
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     document.documentElement.style.colorScheme = theme
@@ -86,9 +94,15 @@ function App() {
         <button
           type="button"
           className="reload-btn icon-btn"
-          onClick={() => window.location.reload()}
+          onClick={async () => {
+            if ('serviceWorker' in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations()
+              await Promise.all(regs.map((r) => r.unregister()))
+            }
+            window.location.reload()
+          }}
           aria-label="Reload app"
-          title="Reload"
+          title="Reload (clears cache)"
         >
           ↻
         </button>
