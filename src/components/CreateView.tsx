@@ -124,7 +124,7 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
             <div className="create-preview-corner" />
             {colClues.map((clue, c) => (
               <div key={c} className="clue clue--col create-clue-cell">
-                {clue.length ? clue.join(' ') : '0'}
+                {clue.length ? clue.map((n, i) => <span key={i}>{n}</span>) : <span>0</span>}
               </div>
             ))}
           </div>

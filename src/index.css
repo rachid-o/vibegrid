@@ -63,6 +63,9 @@ body {
 
 .clue--col {
   min-height: var(--clue-size);
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 2px;
 }
 
 .clue--row {

@@ -126,7 +126,7 @@ function Grid({
           className={`clue clue--col${doneCols[c] ? ' clue--done' : ''}`}
           aria-label={`Column ${c + 1}: ${clue.join(' ') || '0'}`}
         >
-          {clue.length ? clue.join(' ') : '0'}
+          {clue.length ? clue.map((n, i) => <span key={i}>{n}</span>) : <span>0</span>}
         </div>
       ))}
       {/* Row clues and cells */}
