@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Puzzle } from '../types/puzzle'
 import type { CellState } from '../types/puzzle'
 import { isSolved } from '../lib/solveCheck'
@@ -58,6 +58,29 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
 
   const dragRef = useRef<{ action: DragAction; painted: Set<string> } | null>(null)
   const historyRef = useRef<CellState[][][]>([])
+  const gameRef = useRef<HTMLDivElement>(null)
+  const [cellVars, setCellVars] = useState<Record<string, string>>({})
+
+  // Dynamically size cells so the grid fills the available container width.
+  // Uses clue-to-cell ratio of 1.6 to derive both --cell-size and --clue-size.
+  useLayoutEffect(() => {
+    const game = gameRef.current
+    if (!game) return
+    const calc = (width: number) => {
+      if (width < 50) return
+      const RATIO = 1.6
+      const rawCell = Math.floor(width / (RATIO + puzzle.cols))
+      const cellPx = Math.min(28, Math.max(16, rawCell))
+      const cluePx = Math.max(32, Math.min(56, Math.round(cellPx * RATIO)))
+      setCellVars({ '--cell-size': `${cellPx}px`, '--clue-size': `${cluePx}px` })
+    }
+    const ro = new ResizeObserver((entries) => {
+      calc(entries[0]?.contentRect.width ?? game.clientWidth)
+    })
+    ro.observe(game)
+    calc(game.clientWidth)
+    return () => ro.disconnect()
+  }, [puzzle.cols])
 
   // Persist progress to localStorage (including solved state)
   useEffect(() => {
@@ -154,7 +177,7 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
   }, [])
 
   return (
-    <div className="game">
+    <div ref={gameRef} className="game" style={cellVars as React.CSSProperties}>
       <div className="game-mode-toggle" role="group" aria-label="Interaction mode">
         <button
           type="button"

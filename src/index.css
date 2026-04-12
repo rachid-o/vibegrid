@@ -243,12 +243,7 @@ body {
   --color-success: #4c4;
 }
 
-@media (max-width: 480px) {
-  :root {
-    --cell-size: 22px;
-    --clue-size: 36px;
-  }
-}
+/* Cell / clue sizing is handled dynamically in Game.tsx via ResizeObserver */
 
 .app-nav {
   display: flex;
