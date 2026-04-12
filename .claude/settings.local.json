@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la /Users/rachid/workspaces/rachid/vibegrid/.cursor*)",
+      "Bash(npm run:*)",
+      "Bash(git commit:*)",
+      "Bash(git add:*)",
+      "Bash(git restore:*)"
+    ]
+  }
+}

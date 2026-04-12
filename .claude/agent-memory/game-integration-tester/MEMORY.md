@@ -1,0 +1,3 @@
+- [Testing setup](testing_setup.md) -- Playwright config, e2e dir, dev server on port 5173, 22 integration tests
+- [DOM selectors](dom_selectors.md) -- Stable selectors for grid, cells, clues, create mode, and nav buttons
+- [Testing gotchas](testing_gotchas.md) -- aria-label vs text content, hash navigation reload, puzzle auto-solve
