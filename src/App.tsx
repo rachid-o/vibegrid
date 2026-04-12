@@ -76,15 +76,6 @@ function App() {
         </button>
         <button
           type="button"
-          className="theme-btn icon-btn"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-        >
-          {theme === 'dark' ? '☀' : '☽'}
-        </button>
-        <button
-          type="button"
           className="reload-btn icon-btn"
           onClick={async () => {
             if ('serviceWorker' in navigator) {
@@ -145,6 +136,16 @@ function App() {
             >
               {copyFeedback ? 'Link copied!' : 'Share this puzzle'}
             </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              style={{ marginLeft: 'auto' }}
+            >
+              {theme === 'dark' ? '☀' : '☽'}
+            </button>
           </div>
         </>
       )}
@@ -156,6 +157,8 @@ function App() {
             setMode('play')
           }}
           onCopyLink={copyPuzzleToClipboard}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       )}
     </main>

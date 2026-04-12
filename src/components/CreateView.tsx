@@ -10,13 +10,15 @@ const MAX_DIM = 25
 export interface CreateViewProps {
   onPlayPuzzle: (puzzle: Puzzle) => void
   onCopyLink: (puzzle: Puzzle) => void
+  theme: string
+  onToggleTheme: () => void
 }
 
 /**
  * Create view: set dimensions, draw solution grid, then play or copy share link.
  * Shows live row/column clue preview as you draw.
  */
-export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps) {
+export default function CreateView({ onPlayPuzzle, onCopyLink, theme, onToggleTheme }: CreateViewProps) {
   const [step, setStep] = useState<'dimensions' | 'drawing'>('dimensions')
   const [rows, setRows] = useState(10)
   const [cols, setCols] = useState(10)
@@ -69,7 +71,7 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
 
   if (step === 'dimensions') {
     return (
-      <div className="create-view">
+      <div className="create-view create-view--drawing">
         <p>Choose grid size (between {MIN_DIM} and {MAX_DIM}):</p>
         <div className="create-dimensions">
           <label>
@@ -96,6 +98,18 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
           </label>
           <button type="button" onClick={handleStart} className="create-action-btn">
             Start drawing
+          </button>
+        </div>
+        <div className="create-actions-bar">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            style={{ marginLeft: 'auto' }}
+          >
+            {theme === 'dark' ? '☀' : '☽'}
           </button>
         </div>
       </div>
@@ -162,6 +176,16 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
           aria-label="Copy share link"
         >
           {copyFeedback ? 'Link copied!' : 'Copy share link'}
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onToggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          style={{ marginLeft: 'auto' }}
+        >
+          {theme === 'dark' ? '☀' : '☽'}
         </button>
       </div>
     </div>
