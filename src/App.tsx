@@ -76,19 +76,21 @@ function App() {
         </button>
         <button
           type="button"
-          className="theme-btn"
+          className="theme-btn icon-btn"
           onClick={toggleTheme}
           aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
         >
-          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          {theme === 'dark' ? '☀' : '☽'}
         </button>
         <button
           type="button"
-          className="reload-btn"
+          className="reload-btn icon-btn"
           onClick={() => window.location.reload()}
           aria-label="Reload app"
+          title="Reload"
         >
-          Reload
+          ↻
         </button>
       </nav>
 

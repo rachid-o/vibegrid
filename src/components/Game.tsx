@@ -59,14 +59,10 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
   const dragRef = useRef<{ action: DragAction; painted: Set<string> } | null>(null)
   const historyRef = useRef<CellState[][][]>([])
 
-  // Persist progress to localStorage; clear on solve so replay starts fresh
+  // Persist progress to localStorage (including solved state)
   useEffect(() => {
-    if (!solved) {
-      localStorage.setItem(`vibegrid-progress-${puzzle.id}`, JSON.stringify(gridState))
-    } else {
-      localStorage.removeItem(`vibegrid-progress-${puzzle.id}`)
-    }
-  }, [gridState, puzzle.id, solved])
+    localStorage.setItem(`vibegrid-progress-${puzzle.id}`, JSON.stringify(gridState))
+  }, [gridState, puzzle.id])
 
   const applyCell = useCallback(
     (row: number, col: number, action: DragAction) => {
@@ -121,6 +117,13 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
+
+  // Reset: clear the grid and saved progress
+  const handleReset = useCallback(() => {
+    historyRef.current = []
+    setGridState(emptyGrid(puzzle.rows, puzzle.cols))
+    localStorage.removeItem(`vibegrid-progress-${puzzle.id}`)
+  }, [puzzle])
 
   // Check: briefly highlight incorrectly filled cells (filled but shouldn't be)
   const handleCheck = useCallback(() => {
@@ -179,6 +182,14 @@ function Game({ puzzle, onNextPuzzle }: GameProps) {
             Check
           </button>
         )}
+        <button
+          type="button"
+          className="mode-btn mode-btn--reset"
+          onClick={handleReset}
+          aria-label="Reset puzzle"
+        >
+          Reset
+        </button>
       </div>
       <Grid
         puzzle={puzzle}

@@ -94,7 +94,7 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
               aria-label="Number of columns"
             />
           </label>
-          <button type="button" onClick={handleStart} className="copy-link-btn">
+          <button type="button" onClick={handleStart} className="create-action-btn">
             Start drawing
           </button>
         </div>
@@ -150,7 +150,7 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
           <button
             type="button"
             onClick={handlePlay}
-            className="copy-link-btn"
+            className="create-action-btn"
             aria-label="Play this puzzle"
           >
             Play this puzzle
@@ -158,7 +158,7 @@ export default function CreateView({ onPlayPuzzle, onCopyLink }: CreateViewProps
           <button
             type="button"
             onClick={handleCopy}
-            className="copy-link-btn"
+            className="create-action-btn"
             aria-label="Copy share link"
           >
             {copyFeedback ? 'Link copied!' : 'Copy share link'}
